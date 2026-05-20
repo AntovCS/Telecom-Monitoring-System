@@ -1,0 +1,109 @@
+# 1. Виртуалният харддиск (PVC) за споделяне на логовете
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: shared-logs-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Mi
+---
+# 2. Генераторът
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telecom-generator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: telecom-generator
+  template:
+    metadata:
+      labels:
+        app: telecom-generator
+    spec:
+      containers:
+        - name: generator
+          image: telecom-generator:latest
+          imagePullPolicy: Never
+          volumeMounts:
+            - name: logs-volume
+              mountPath: /logs
+      volumes:
+        - name: logs-volume
+          persistentVolumeClaim:
+            claimName: shared-logs-pvc
+---
+# 3. Парсърът
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telecom-parser
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: telecom-parser
+  template:
+    metadata:
+      labels:
+        app: telecom-parser
+    spec:
+      containers:
+        - name: parser
+          image: telecom-parser:latest
+          imagePullPolicy: Never
+          volumeMounts:
+            - name: logs-volume
+              mountPath: /logs
+      volumes:
+        - name: logs-volume
+          persistentVolumeClaim:
+            claimName: shared-logs-pvc
+---
+# 4. Фронтендът (и неговият мрежов порт)
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+spec:
+  type: NodePort
+  ports:
+    - port: 8501
+      targetPort: 8501
+  selector:
+    app: telecom-frontend
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telecom-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: telecom-frontend
+  template:
+    metadata:
+      labels:
+        app: telecom-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: telecom-frontend:latest
+          imagePullPolicy: Never
+          env:
+            - name: DATABASE_URL
+              value: postgresql://telecom_user:telecom_pass@db:5432/telecom_db
+          ports:
+            - containerPort: 8501
+          volumeMounts:
+            - name: logs-volume
+              mountPath: /logs
+      volumes:
+        - name: logs-volume
+          persistentVolumeClaim:
+            claimName: shared-logs-pvc

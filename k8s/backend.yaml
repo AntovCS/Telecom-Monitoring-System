@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  ports:
+    - port: 8000
+  selector:
+    app: telecom-backend
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telecom-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: telecom-backend
+  template:
+    metadata:
+      labels:
+        app: telecom-backend
+    spec:
+      containers:
+        - name: backend
+          image: telecom-backend:latest
+          imagePullPolicy: Never
+          env:
+            - name: DATABASE_URL
+              value: postgresql://telecom_user:telecom_pass@db:5432/telecom_db
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "100m"
+            limits:
+              cpu: "500m"

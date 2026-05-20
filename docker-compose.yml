@@ -1,0 +1,59 @@
+services:
+  backend:
+    build: ./backend
+    container_name: telecom-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app:z
+    environment:
+      - DATABASE_URL=postgresql://telecom_user:telecom_pass@db:5432/telecom_db
+    depends_on:
+      - db
+
+  generator:
+    build:
+      context: ./generator
+      dockerfile: Containerfile.gen
+    container_name: telecom-generator
+    volumes:
+      - shared-logs:/logs
+
+  parser:
+    build:
+      context: ./parser
+      dockerfile: Containerfile.parse
+    container_name: telecom-parser
+    volumes:
+      - shared-logs:/logs
+    depends_on:
+      - backend
+
+  frontend:
+    build: ./frontend
+    container_name: telecom-frontend
+    ports:
+      - "8501:8501"
+    environment:
+      - DATABASE_URL=postgresql://telecom_user:telecom_pass@db:5432/telecom_db
+    volumes:
+      - ./frontend:/app:z
+      - shared-logs:/logs
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15-alpine
+    container_name: telecom-db
+    environment:
+      - POSTGRES_USER=telecom_user
+      - POSTGRES_PASSWORD=telecom_pass
+      - POSTGRES_DB=telecom_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  shared-logs:
+  postgres_data:

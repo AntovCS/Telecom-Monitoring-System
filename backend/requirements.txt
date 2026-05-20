@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+pydantic
+cryptography
+sqlalchemy
+psycopg2-binary
