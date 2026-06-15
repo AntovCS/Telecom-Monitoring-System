@@ -1,0 +1,38 @@
+NAME                                READY   STATUS             RESTARTS      AGE       
+telecom-db-58b46567fc-bv95r         1/1     Running            2 (22h ago)   24h       
+telecom-parser-857b86bc4d-tkddx     1/1     Running            2 (22h ago)   24h       
+telecom-backend-797ff75ccd-6ftr7    1/1     Running            4 (92m ago)   22h       
+telecom-frontend-6fbdd7b855-v2tbv   1/1     Running            0             22m       
+telecom-generator-d6dd8785-k8cfc    0/1     CrashLoopBackOff   9 (81s ago)   22m       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       
+                                                                                       

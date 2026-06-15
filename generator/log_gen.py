@@ -3,7 +3,7 @@ import uuid
 import random
 import os
 
-HUBS = ["BICS", "Syniverse", "Ibasis", "Tele2"]
+HUBS = ["BICS", "Syniverse", "Ibasis", "Tele2", "Radiant", "Aurelius2", "MTN"]
 LOG_FILE = "/logs/telecom.log"
 MODE_FILE = "/logs/power_mode.txt"
 
@@ -18,14 +18,14 @@ def generate_session_flow(file_handle, is_power_mode):
     hub = random.choice(HUBS)
     imsi = f"28401{random.randint(1000000000, 9999999999)}"
     cell_id = f"CELL-{random.randint(1000, 9999)}"
+    msisdn = f"35988{random.randint(1000000, 9999999)}"
     
     flow_sequence = []
     
-    # Офанзивни вектори (Активират се по-често в Power Mode)
     if is_power_mode and random.random() > 0.4:
         attack_type = random.choice(["location_tracking", "sms_intercept"])
         if attack_type == "location_tracking":
-            # Брутална лавина от заявки към едно IMSI
+
             flow_sequence = ["<sri-request>", "<ati-request>", "<ati-request>", "<ati-request>", "<ati-request>", "<ati-request>", "<ati-request>"]
         else:
             flow_sequence = ["<msrn-request>", "<ussn-request>"]
@@ -41,14 +41,13 @@ def generate_session_flow(file_handle, is_power_mode):
         status = "success" if is_success else "failed"
         error = "" if is_success else random.choice(["Routing Error", "Unknown Subscriber", "System Failure"])
         
-        log_line = f"{time.time()}|{ranid}|{hub}|{tag}|{status}|{error}|{imsi}|{cell_id}\n"
+        log_line = f"{time.time()}|{ranid}|{msisdn}|{hub}|{tag}|{status}|{error}|{imsi}|{cell_id}\n"
         
-        # Пишем директно в отворения буфер
         file_handle.write(log_line)
         
         # За да не забива терминала, в Power Mode принтираме само 5% от логовете
         if not is_power_mode or random.random() < 0.05:
-            print(f"[{'POWER' if is_power_mode else 'NORMAL'}] {ranid} via {hub} -> {tag}")
+            print(f"[{'POWER' if is_power_mode else 'NORMAL'}] {ranid} ({msisdn}) via {hub} -> {tag}")
         
         if not is_success:
             break
@@ -75,13 +74,10 @@ if __name__ == "__main__":
             generate_session_flow(file_handle, is_power_mode)
             
             loop_counter += 1
-            # Намаляваме буфера на 10, за да виждаме данните по-често в реално време
             if not is_power_mode or loop_counter % 10 == 0:
                 file_handle.flush()
             
             if not is_power_mode:
                 time.sleep(3.0)
             else:
-                # Калибриран режим: ~10 сесии в секунда. 
-                # Създава натоварване, но позволява на Парсъра да диша и на Дашборда да реагира!
                 time.sleep(0.1)

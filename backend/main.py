@@ -36,12 +36,13 @@ class TelecomLogDB(Base):
     id = Column(Integer, primary_key=True, index=True)
     timestamp = Column(Float, default=time.time)
     ranid = Column(String, index=True)
+    msisdn = Column(String)
     request_type = Column(String)
     hub_name = Column(String)
     status = Column(String)
     error_message = Column(String, nullable=True)
-    imsi = Column(String)       # Encrypted
-    cell_id = Column(String)    # Encrypted
+    imsi = Column(String)       
+    cell_id = Column(String)
 
 if engine:
     Base.metadata.create_all(bind=engine)
@@ -52,6 +53,7 @@ else:
 # Pydantic Schema
 class TelecomSession(BaseModel):
     ranid: str
+    msisdn: Optional[str] = None  # <--- ДОБАВЕНО ТУК
     request_type: str
     hub_name: str
     status: str
@@ -77,6 +79,7 @@ async def receive_log(session: TelecomSession):
         db_log = TelecomLogDB(
             timestamp=time.time(),
             ranid=session.ranid,
+            msisdn=session.msisdn,
             request_type=session.request_type,
             hub_name=session.hub_name,
             status=session.status,
@@ -93,11 +96,12 @@ async def receive_log(session: TelecomSession):
     # Step 3: Console Log Output
     print("\n" + "="*45)
     print(f"💾 STREAM INTEGRATION: {session.ranid} -> {db_status}")
-    print(f"Event: {session.request_type} | Routing Hub: {session.hub_name}")
+    print(f"MSISDN: {session.msisdn} | Event: {session.request_type} | Routing Hub: {session.hub_name}")
     print(f"Transaction Status: {session.status}")
     if session.error_message:
         print(f"Failure Details: {session.error_message}")
-    print(f"🔒 Encrypted Payload (DB): {encrypted_imsi[:22]}...")
+    if encrypted_imsi:
+        print(f"🔒 Encrypted Payload (DB): {encrypted_imsi[:22]}...")
     print("="*45 + "\n")
     
     return {"message": "Processed", "ranid": session.ranid, "db_status": db_status}

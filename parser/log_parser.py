@@ -25,26 +25,27 @@ def follow(thefile):
 
 def process_line(line):
     parts = [p.strip() for p in line.split("|")]
-    if len(parts) < 8: 
+    if len(parts) < 9: 
         return
     
-    raw_tag = parts[3]
+    # 0: timestamp, 1: ranid, 2: msisdn, 3: hub, 4: tag, 5: status, 6: error, 7: imsi, 8: cell_id
+    raw_tag = parts[4]
     request_type = TAG_MAP.get(raw_tag, "UNKNOWN")
     
-    # Пакетиране на данните в JSON
     payload = {
         "ranid": parts[1],
-        "hub_name": parts[2],
+        "msisdn": parts[2],
+        "hub_name": parts[3],
         "request_type": request_type,
-        "status": parts[4],
-        "error_message": parts[5] if parts[5] else None,
-        "imsi": parts[6],
-        "cell_id": parts[7]
+        "status": parts[5],
+        "error_message": parts[6] if parts[6] else None,
+        "imsi": parts[7],
+        "cell_id": parts[8]
     }
     
     try:
         requests.post(BACKEND_URL, json=payload)
-        print(f"Successfully parsed and sent: {payload['ranid']} - {request_type}")
+        print(f"Successfully parsed and sent: {payload['ranid']} - {payload['msisdn']} - {request_type}")
     except Exception as e:
         print(f"Error sending payload to backend: {e}")
 
